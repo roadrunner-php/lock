@@ -266,6 +266,16 @@ final class LockTest
         Assert::true($this->lock->updateTTL('resource', 'some-id', $ttl));
     }
 
+    public function testDateIntervalOfCallerIsNotChanged(): void
+    {
+        $this->rpc->shouldReceive('call')->once()->andReturn(new Response(['ok' => true]));
+        $ttl = (new \DateTimeImmutable('2025-02-15'))->diff(new \DateTimeImmutable('2026-03-20'));
+
+        $this->lock->updateTTL('resource', 'some-id', $ttl);
+
+        Assert::same([$ttl->y, $ttl->m, $ttl->d], [1, 1, 5]);
+    }
+
     public function testLockGeneratesUuidByDefault(): void
     {
         $rpc = m::mock(RPCInterface::class);
