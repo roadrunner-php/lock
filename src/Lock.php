@@ -187,7 +187,19 @@ final class Lock implements LockInterface
     private function convertTimeToMicroseconds(int|float|\DateInterval $ttl): int
     {
         if ($ttl instanceof \DateInterval) {
-            return (int) $ttl->format('%s') * 1_000_000;
+            // A difference of two dates knows its exact number of days, but add() would use its months
+            $days = $ttl->days;
+            if (\is_int($days)) {
+                $ttl = clone $ttl;
+                [$ttl->y, $ttl->m, $ttl->d] = [0, 0, $days];
+            }
+
+            // Other months and years are counted from the Unix epoch, so P1M is always 31 days.
+            // `Uu` is the number of microseconds since the epoch.
+            $microseconds = (int) (new \DateTimeImmutable('@0'))->add($ttl)->format('Uu');
+            \assert($microseconds >= 0, 'TTL must be positive');
+
+            return $microseconds;
         }
 
         \assert($ttl >= 0, 'TTL must be positive');
