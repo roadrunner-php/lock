@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.2](https://github.com/roadrunner-php/lock/compare/1.2.1...1.2.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* convert the whole `DateInterval` of a lock TTL, not only its seconds ([#33](https://github.com/roadrunner-php/lock/issues/33)) ([b6ec7d5](https://github.com/roadrunner-php/lock/commit/b6ec7d5859097f1ad76e374f62d7dc280d48793f))
+
+
+### Documentation
+
+* add the Codecov badge ([#31](https://github.com/roadrunner-php/lock/issues/31)) ([d426883](https://github.com/roadrunner-php/lock/commit/d426883109f91a6e55ab98ae4b8ac84812a673b4))
+
+
+### Code Refactoring
+
+* move Psalm to vendor-bin and upgrade to Psalm 7 ([#23](https://github.com/roadrunner-php/lock/issues/23)) ([e0305a9](https://github.com/roadrunner-php/lock/commit/e0305a98d14bf97b4cbc9dd735250bfef69d58dd))
+
 ## [1.2.1](https://github.com/roadrunner-php/lock/compare/1.2.0...1.2.1) (2026-10-19)
 
 
