@@ -92,13 +92,24 @@ final class LockTest
         yield 'lockRead ttl' => ['lockRead', ['resource', 'uuid', -300]];
         yield 'lockRead waitTTL' => ['lockRead', ['resource', 'uuid', 0, -300]];
         yield 'updateTTL ttl' => ['updateTTL', ['resource', 'uuid', -300]];
+
+        $interval = new \DateInterval('PT1M');
+        $interval->invert = 1;
+        yield 'inverted date-interval' => ['updateTTL', ['resource', 'uuid', $interval]];
     }
 
     public static function compoundIntervalDataProvider(): \Generator
     {
+        yield 'zero' => [new \DateInterval('PT0S'), 0];
+        yield 'minutes' => [new \DateInterval('PT1M'), 60_000_000];
         yield 'minutes and seconds' => [new \DateInterval('PT1M30S'), 90_000_000];
         yield 'hours' => [new \DateInterval('PT1H'), 3_600_000_000];
         yield 'days' => [new \DateInterval('P1D'), 86_400_000_000];
+        yield 'months' => [new \DateInterval('P1M'), 31 * 86_400_000_000];
+        yield 'difference of two dates' => [
+            (new \DateTimeImmutable('2025-02-15 00:00:00'))->diff(new \DateTimeImmutable('2026-03-20 01:00:00')),
+            (398 * 24 + 1) * 3_600_000_000,
+        ];
 
         $interval = new \DateInterval('PT1S');
         $interval->f = 0.5;
@@ -244,7 +255,6 @@ final class LockTest
         $this->lock->$method(...$args);
     }
 
-    #[Skip('Bug: convertTimeToMicroseconds() reads only the seconds field of a DateInterval (format("%s")), dropping minutes, hours, days and microseconds')]
     #[DataProvider('compoundIntervalDataProvider')]
     public function testCompoundDateIntervalTtl(\DateInterval $ttl, int $expectedTtl): void
     {
